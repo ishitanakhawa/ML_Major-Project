@@ -1,34 +1,26 @@
-# Case Study No. 94: Wholesale Dealer Segments by Annual Spend
-**Course:** Machine Learning Fundamentals (Module VII – Unsupervised Learning | CO4)
+# Case Study 94: Wholesale Dealer Segments by Annual Spend
 
-## 1. Objective
-A food distributor wants to group its wholesale dealers by yearly spending across five product categories — Grains, Dairy, Frozen items, Packaged goods, and Spices — so that each group can get a suitable offer. This study builds a K-Means model, chooses the number of segments with proper justification, and deploys a Streamlit Segment Finder app that assigns a new dealer to a segment and shows what that segment looks like.
+**Machine Learning Fundamentals | Module VII - Unsupervised Learning**
 
-## 2. Problem Statement
-By finding natural spending groups with K-Means clustering and deploying a Streamlit app, the distributor can assign any new dealer to a segment and give them a targeted offer.
+## Objective
 
-## 3. Dataset Used
-A synthetic dataset (`dealers.csv`) of **440 wholesale dealers** was generated using Python's `random` module (`seed=42`) with six columns: `Dealer_ID` and five positive annual spend columns (`Grains`, `Dairy`, `Frozen`, `Packaged`, `Spices`, all in INR). Four natural spending patterns were simulated and the rows shuffled, with zero missing values and zero duplicates.
+A food distributor wanted to group wholesale dealers by yearly spend so each group could get a suitable offer. This study built a K-Means model and deployed a Streamlit Segment Finder app.
 
-## 4. Why Feature Scaling Was Needed
-`Dealer_ID` was excluded and `StandardScaler` was applied to the five spend columns before clustering. Because K-Means relies on Euclidean distance, categories with larger rupee values or wider variance would dominate distance calculations without scaling; standardizing gives every category a mean of 0 and standard deviation of 1. The fitted scaler is saved (`scaler.pkl`) so new dealers are transformed identically at prediction time.
+## Method
 
-## 5. Choosing the Number of Segments (k)
-K-Means was evaluated for **k = 1 to 10** on the scaled data using two methods:
+We used a synthetic dataset of 440 dealers with annual spend in five categories: grains, dairy, frozen items, packaged goods, and spices. The features were scaled with StandardScaler. K-Means was trained for k = 1 to 10. We chose k = 4 because the elbow in WCSS falls sharply from 387.05 at k = 3 to 41.77 at k = 4, and the silhouette score was highest at 0.8671 for k = 4. The scaler and model were saved for the app.
 
-- **Elbow Method (WCSS / Inertia):** WCSS fell sharply from `2200.00` (k=1) → `1221.28` (k=2) → `387.05` (k=3) → **`41.77` (k=4)**, after which the curve flattened (`35.25` at k=5, down to `23.25` at k=10). The clear elbow is at **k = 4** — beyond it, extra clusters barely reduce error.
-- **Silhouette Score:** **k=4 gave the highest score of all — `0.8671`** (k=3: `0.7331`, k=5: `0.7362`, falling to ~`0.42` by k=10), meaning the four clusters are very well separated.
+## Segments and Offers
 
-Both methods agree on **k = 4** as the final number of segments.
+Each segment was named from its average spend, using its highest category and its total spend.
 
-## 6. Dealer Segments and Suggested Offers
+| **Segment** | **Suggested Offer** |
+|---|---|
+| Bulk Grain Buyers | 6% Volume Rebate on Sack & Bulk Grain Orders (min. 50 bags) |
+| Dairy and Frozen Specialists | Free Cold-Chain Express Delivery + 5% Combo Discount on Dairy & Frozen |
+| Packaged Goods Retailers | Buy-10-Get-1-Free Case Scheme on Packaged Foods & Spices |
+| Small Budget Dealers | Low Minimum-Order Starter Bundle + 15-Day Interest-Free Credit |
 
-| Cluster | Segment Name | Dealers | Key Spending Behaviour (Avg Annual INR) | Suggested Offer |
-| :--- | :--- | :---: | :--- | :--- |
-| 0 | **Dairy and Frozen Specialists** | 105 | Highest Dairy (`3,60,254`) & Frozen (`3,20,504`) | Free Cold-Chain Express Delivery + 5% Combo Discount on Dairy & Frozen |
-| 1 | **Bulk Grain Buyers** | 115 | Highest Grains (`4,48,039`), low elsewhere | 6% Volume Rebate on Sack & Bulk Grain Orders (min. 50 bags) |
-| 2 | **Packaged Goods Retailers** | 110 | Highest Packaged (`4,25,528`) & Spices (`2,21,221`) | Buy-10-Get-1-Free Case Scheme on Packaged Foods & Spices |
-| 3 | **Small Budget Dealers** | 110 | Low spend across all categories (`~41k–71k`) | Low Minimum-Order Starter Bundle + 15-Day Interest-Free Credit |
+## Conclusion
 
-## 7. Conclusion
-K-Means clustering (k=4, final WCSS `41.77`, Silhouette Score `0.8671`) separated the 440 dealers into four distinct, actionable business segments based on category spending, and each segment got a matching offer. The saved scaler, model, cluster names and profile table are loaded by the Streamlit app (`app.py`), which lets the distributor classify new dealers instantly and match each one with a relevant offer.
+The model found four clear dealer segments, and each got a matching offer. The Streamlit Segment Finder app lets the distributor enter a new dealer's five spends and instantly see the assigned segment and its profile.

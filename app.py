@@ -1,6 +1,9 @@
 import streamlit as st
 import pandas as pd
 import joblib
+from pathlib import Path
+
+BASE_DIR = Path(__file__).parent
 
 # ------------------------------------------------------------------
 # Page configuration and colour theme
@@ -54,7 +57,7 @@ st.markdown(f"""
 # Header
 # ------------------------------------------------------------------
 st.title("Wholesale Dealer Segment Finder")
-st.subheader("Group wholesale dealers by annual product spend — Module VII: Unsupervised Learning")
+st.subheader("Group wholesale dealers by annual product spend")
 st.write(
     "A food distributor can group its wholesale dealers into segments based on how much "
     "they spend every year on **Grains, Dairy, Frozen items, Packaged goods and Spices**. "
@@ -68,16 +71,16 @@ st.write(
 # ------------------------------------------------------------------
 @st.cache_resource
 def load_model_artifacts():
-    scaler = joblib.load("scaler.pkl")
-    kmeans = joblib.load("kmeans_model.pkl")
-    cluster_names = joblib.load("cluster_names.pkl")
+    scaler = joblib.load(BASE_DIR / "scaler.pkl")
+    kmeans = joblib.load(BASE_DIR / "kmeans_model.pkl")
+    cluster_names = joblib.load(BASE_DIR / "cluster_names.pkl")
     return scaler, kmeans, cluster_names
 
 @st.cache_data
 def load_profile():
     # index_col=0 -> "Cluster" becomes the index, so it is not duplicated as a column
     # Values are shown exactly as saved in profile.csv, with their full decimals
-    profile = pd.read_csv("profile.csv", index_col=0)
+    profile = pd.read_csv(BASE_DIR / "profile.csv", index_col=0)
 
     # Put the human-readable segment name first
     cols = ["Segment_Name"] + [c for c in profile.columns if c != "Segment_Name"]
@@ -85,7 +88,7 @@ def load_profile():
 
 @st.cache_data
 def load_offers():
-    offers_df = pd.read_csv("offers.csv")
+    offers_df = pd.read_csv(BASE_DIR / "offers.csv")
     return dict(zip(offers_df["Segment_Name"], offers_df["Suggested_Offer"]))
 
 scaler, kmeans, cluster_names = load_model_artifacts()
@@ -169,6 +172,6 @@ else:
 # ------------------------------------------------------------------
 st.divider()
 st.caption(
-    "Wholesale Dealer Segments by Annual Spend · Module VII – Unsupervised Learning (CO4) · "
-    "K-Means Clustering + Streamlit"
+    "Wholesale Dealer Segments by Annual Spend "
+    
 )
